@@ -1,4 +1,11 @@
 #!/usr/bin/env bash
+# The WP_* associative arrays declared below are written here and read
+# by lib/database.sh via `${WP_DB_NAME[${site}]}` etc. ShellCheck can't
+# follow the dynamic `source "${LIB_DIR}/${lib}.sh"` loop that ties the
+# two files together, so it reports SC2034 "unused". Silence at file
+# level.
+# shellcheck disable=SC2034
+#
 # lib/discovery.sh - find WordPress installations and parse wp-config.php
 
 # Two modes:
