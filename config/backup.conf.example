@@ -1,0 +1,116 @@
+# wordpress-auto-backup — configuration
+# =====================================
+# Copy to /etc/wordpress-auto-backup/backup.conf and edit.
+#
+# Permissions: this file may contain credentials, keep it root-only:
+#   chmod 600 /etc/wordpress-auto-backup/backup.conf
+#   chown root:root /etc/wordpress-auto-backup/backup.conf
+#
+# The file is sourced as a Bash script. Quote values that contain spaces.
+
+# ----------------------------------------------------------------------------
+# Local backup storage
+# ----------------------------------------------------------------------------
+# Root under which each run creates a timestamped directory:
+#   ${BACKUP_ROOT}/YYYY-MM-DD_HHMMSS/<site-slug>/{db.sql.gz, files.tar.gz}
+BACKUP_ROOT="/backup/wordpress"
+
+# ----------------------------------------------------------------------------
+# Retention
+# ----------------------------------------------------------------------------
+# Keep this many most-recent daily runs.
+RETENTION_DAYS=7
+
+# Optionally also keep the newest run from each of the last N ISO weeks
+# and months. Set to 0 to disable.
+RETENTION_WEEKLY=4
+RETENTION_MONTHLY=6
+
+# ----------------------------------------------------------------------------
+# Site selection — pick ONE of the two approaches below.
+# ----------------------------------------------------------------------------
+
+# Option 1: explicit list (recommended for production). Each entry is the
+# absolute path of a WordPress installation (the directory containing
+# wp-config.php).
+WP_SITES=(
+    # "/var/www/site1.example.com"
+    # "/var/www/site2.example.com"
+    # "/home/alice/public_html"
+)
+
+# Option 2: autodiscover. Recursively scans each root for any
+# wp-config.php and backs up that installation. Glob patterns are
+# expanded.
+WP_AUTODISCOVER_ROOTS=(
+    # "/var/www"
+    # "/home/*/public_html"
+    # "/srv/http"
+)
+# How deep to scan when autodiscovering.
+AUTODISCOVER_MAX_DEPTH=4
+
+# ----------------------------------------------------------------------------
+# What to back up
+# ----------------------------------------------------------------------------
+# File archive scope:
+#   webroot  — the whole site dir (wp-admin, wp-includes, wp-content, ...)
+#   content  — only wp-content/ + wp-config.php + .htaccess
+#   minimal  — only wp-config.php + wp-content/uploads + wp-content/mu-plugins
+#              (for infrastructure-as-code setups where core/themes/plugins
+#               live in git and are re-deployed on restore)
+FILES_SCOPE="webroot"
+
+# Extra tar excludes beyond the built-in defaults (caches, logs, upgrade
+# dirs, common third-party backup dirs).
+FILES_EXTRA_EXCLUDES=""
+
+# Database dump scope:
+#   prefix   — only tables matching ${table_prefix}* (safe when multiple WP
+#              installs share a database).
+#   full     — whole database, including any non-WP tables.
+DB_DUMP_SCOPE="prefix"
+
+# Use wp-cli for DB export when available?  auto | yes | no
+#   auto: use wp-cli if it's in PATH, fall back to mysqldump on failure.
+#   yes : require wp-cli; fail if absent.
+#   no  : always use raw mysqldump.
+USE_WP_CLI="auto"
+
+# ----------------------------------------------------------------------------
+# Remote upload
+# ----------------------------------------------------------------------------
+# Driver: rsync | s3 | sftp | none
+REMOTE_DRIVER="none"
+
+# --- rsync driver ---
+# REMOTE_RSYNC_TARGET="backup@nas.example.com:/srv/backups/wordpress"
+# REMOTE_RSYNC_SSH_KEY="/root/.ssh/id_rsa"
+# REMOTE_RSYNC_OPTS="--bwlimit=20000"
+
+# --- S3 driver (AWS, Wasabi, B2 S3 gateway, DO Spaces, MinIO) ---
+# REMOTE_S3_BUCKET="my-backup-bucket"
+# REMOTE_S3_PREFIX="wordpress-backups/prod"
+# REMOTE_S3_ENDPOINT=""                 # leave empty for AWS
+# REMOTE_S3_SC="STANDARD_IA"            # STANDARD, STANDARD_IA, GLACIER, ...
+# export AWS_ACCESS_KEY_ID="..."
+# export AWS_SECRET_ACCESS_KEY="..."
+# export AWS_DEFAULT_REGION="us-east-1"
+
+# --- SFTP driver ---
+# REMOTE_SFTP_HOST="backup.example.com"
+# REMOTE_SFTP_PORT=22
+# REMOTE_SFTP_USER="backup"
+# REMOTE_SFTP_SSH_KEY="/root/.ssh/id_rsa"   # preferred
+# REMOTE_SFTP_PASS=""                       # only if no key
+# REMOTE_SFTP_PATH="/srv/backups/wordpress"
+
+# ----------------------------------------------------------------------------
+# Notifications
+# ----------------------------------------------------------------------------
+# When to fire: success | failure | always
+NOTIFY_ON="failure"
+
+# NOTIFY_EMAIL="ops@example.com,oncall@example.com"
+# NOTIFY_SLACK_WEBHOOK="https://hooks.slack.com/services/XXX/YYY/ZZZ"
+# NOTIFY_WEBHOOK_URL="https://monitoring.example.com/hooks/wp-backup"

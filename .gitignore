@@ -1,0 +1,45 @@
+# Log files
+*.log
+logs/
+/var/log/wordpress-auto-backup/
+
+# Backups produced by the tool (never check in)
+backup-*/
+*.tar.gz
+*.tgz
+*.sql.gz
+*.sql
+
+# Local scratch / release prep
+.release-notes-*.md
+.notes/
+tmp/
+scratch/
+test-output/
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Python / misc tooling cache
+__pycache__/
+*.pyc
+.shellcheck-cache/
+
+# Secrets (never commit — belt + braces)
+*.pem
+*.key
+*.crt
+.env
+.env.*
+!.env.example
+my.cnf
+.my.cnf
+credentials
+backup.conf
+wp-config.php
